@@ -1,6 +1,28 @@
 import streamlit as st
 
-from utils import banco, historico, ui
+from utils import banco, config, conversao, historico, ui
+
+ROTULO = conversao.ROTULOS_FISICOS  # nome do sensor -> nome com unidade
+# Aceita os nomes em maiúsculas (ACC_X) ou minúsculas (acc_x) vindos da tabela.
+_MAPA = {**ROTULO, **{chave.lower(): valor for chave, valor in ROTULO.items()}}
+# Casas decimais: 3 para g e 2 para °/s.
+_CASAS = {
+    **{ROTULO[c]: 3 for c in config.COLUNAS_ACC},
+    **{ROTULO[c]: 2 for c in config.COLUNAS_GYRO},
+}
+
+
+def tabela_fisica(filtrado):
+    """Tabela de exibição com a unidade no nome das colunas e menos casas decimais."""
+    tabela = historico.tabela_para_exibir(filtrado).rename(columns=_MAPA)
+    for coluna, casas in _CASAS.items():
+        if coluna in tabela.columns:
+            try:
+                tabela[coluna] = tabela[coluna].astype(float).round(casas)
+            except (TypeError, ValueError):
+                pass  # coluna já formatada como texto: mantém como está
+    return tabela
+
 
 banco.init_db()
 
@@ -9,6 +31,10 @@ st.caption(
     "Classificações realizadas no aplicativo e salvas no banco SQLite local. "
     "Os dados do DataSet ficam no CSV e não são misturados a este histórico."
 )
+st.caption(
+    "Valores exibidos em **g** (aceleração) e **°/s** (velocidade angular). "
+    "O banco guarda os valores brutos que foram enviados ao modelo."
+)
 
 df_dataset = ui.exigir_dataset()
 _, y_teste = ui.exigir_conjunto_teste()
@@ -16,15 +42,15 @@ _, y_teste = ui.exigir_conjunto_teste()
 if st.button("Atualizar histórico"):
     st.rerun()
 
-bruto = banco.ler_historico()
-if bruto.empty:
+hist_fisico = banco.ler_historico_fisico()  # já convertido para g e °/s
+if hist_fisico.empty:
     st.info(
         "Nenhum registro encontrado no banco de dados ainda. "
         "Faça uma classificação na página Classificação!"
     )
     st.stop()
 
-dados_hist = historico.preparar(bruto)
+dados_hist = historico.preparar(hist_fisico)
 r = historico.resumo(dados_hist)
 
 # --- Resumo por origem ------------------------------------------------------
@@ -69,14 +95,15 @@ if filtrado.empty:
 
 aba_tabela, aba_grafico = st.tabs(["Tabela", "Resumo gráfico"])
 with aba_tabela:
-    st.dataframe(historico.tabela_para_exibir(filtrado), hide_index=True)
+    tabela = tabela_fisica(filtrado)
+    st.dataframe(tabela, hide_index=True)
     st.caption(
         "Resultado só existe para amostras sorteadas do DataSet, que têm movimento real "
         "para comparar. Registros digitados ficam como \"Sem referência\"."
     )
     st.download_button(
         "Baixar registros filtrados (CSV)",
-        data=historico.tabela_para_exibir(filtrado).to_csv(index=False).encode("utf-8"),
+        data=tabela.to_csv(index=False).encode("utf-8"),
         file_name="historico_filtrado.csv",
         mime="text/csv",
     )

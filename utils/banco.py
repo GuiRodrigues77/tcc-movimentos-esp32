@@ -3,6 +3,9 @@
 O esquema original é preservado; as colunas `origem` e `movimento_real` são
 acrescentadas automaticamente em bancos antigos (os registros existentes são
 mantidos, com esses campos vazios).
+
+O banco guarda os valores BRUTOS do sensor (os mesmos que o modelo recebe).
+Para exibir em g e °/s, use `ler_historico_fisico()`.
 """
 import sqlite3
 from contextlib import closing
@@ -52,6 +55,7 @@ def salvar_predicao(
     origem: str = ORIGEM_MANUAL,
     movimento_real: str | None = None,
 ) -> None:
+    """Salva uma classificação. `dados` deve estar em valores BRUTOS (LSB)."""
     with closing(_conectar()) as conn:
         conn.execute(
             """
@@ -71,5 +75,20 @@ def salvar_predicao(
 
 
 def ler_historico() -> pd.DataFrame:
+    """Histórico como está no banco (valores brutos)."""
     with closing(_conectar()) as conn:
         return pd.read_sql_query("SELECT * FROM predicoes ORDER BY id DESC", conn)
+
+
+def ler_historico_fisico() -> pd.DataFrame:
+    """Mesmo conteúdo de `ler_historico()`, com aceleração em g e giroscópio em °/s.
+
+    As colunas mantêm os nomes (acc_x ... gyro_z), então basta trocar a chamada
+    na página Histórico. O banco continua guardando valores brutos.
+    """
+    df = ler_historico()
+    for coluna in ("acc_x", "acc_y", "acc_z"):
+        df[coluna] = df[coluna] / config.ACC_LSB_POR_G
+    for coluna in ("gyro_x", "gyro_y", "gyro_z"):
+        df[coluna] = df[coluna] / config.GYRO_LSB_POR_DPS
+    return df

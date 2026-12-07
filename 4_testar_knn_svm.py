@@ -8,7 +8,7 @@ from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
 # 1. Carregar os dados
-df = pd.read_csv('data/dataset_movimentos_limpo.csv')
+df = pd.read_csv('data/coleta_final.csv')
 
 X = df[['ACC_X', 'ACC_Y', 'ACC_Z', 'GYRO_X', 'GYRO_Y', 'GYRO_Z']]
 y = df['Movimento_Classificado']

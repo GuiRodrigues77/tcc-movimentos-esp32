@@ -20,7 +20,7 @@ def _modelo(mtime: float):
 
 @st.cache_data(show_spinner="Avaliando o modelo no conjunto de teste...")
 def _avaliacao(mtime_dados: float, mtime_modelo: float):
-    return modelo.avaliar_holdout(dados.carregar_dataset(), modelo.carregar_modelo())
+    return modelo.avaliar_holdout(modelo.carregar_modelo(), dados.carregar_dataset())
 
 
 @st.cache_data(show_spinner=False)

@@ -5,7 +5,7 @@ from sklearn.model_selection import train_test_split
 from sklearn.ensemble import RandomForestClassifier
 
 # 1. Carregar o dataset limpo
-df = pd.read_csv('data/dataset_movimentos_limpo.csv')
+df = pd.read_csv('data/coleta_final.csv')
 
 # 2. Separar características e classificações
 colunas_sensores = [
@@ -36,7 +36,7 @@ modelo_rf = RandomForestClassifier(
 modelo_rf.fit(X_train, y_train)
 
 # 5. Salvar o modelo treinado
-arquivo_modelo = 'modelo_classificador_movimentos.pkl'
+arquivo_modelo = 'modelo_classificador_movimentos_final.pkl'
 
 joblib.dump(modelo_rf, arquivo_modelo)
 

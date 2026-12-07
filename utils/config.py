@@ -7,8 +7,9 @@ from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
 
-CAMINHO_DATASET = RAIZ / "data/dataset_movimentos_limpo.csv"
-CAMINHO_MODELO = RAIZ / "modelo_classificador_movimentos.pkl"
+# Base e modelo FINAIS (coleta com a pulseira final).
+CAMINHO_DATASET = RAIZ / "data/coleta_final.csv"
+CAMINHO_MODELO = RAIZ / "modelo_classificador_movimentos_final.pkl"
 CAMINHO_BANCO = RAIZ / "historico_movimentos.db"
 
 COLUNAS_ACC = ["ACC_X", "ACC_Y", "ACC_Z"]
@@ -23,3 +24,9 @@ MOVIMENTOS = ["Andar", "Correr", "Sentar", "Levantar"]
 # 3_salvar_modelo.py. Se mudar lá, mude aqui.
 TAMANHO_TESTE = 0.2
 SEMENTE = 42
+
+# Escalas do MPU6050, iguais às do firmware do ESP32 (±2 g e ±250 °/s).
+# O modelo usa os valores BRUTOS (LSB); estas constantes servem para exibir
+# e receber dados em g e °/s (ver utils/conversao.py).
+ACC_LSB_POR_G = 16384.0
+GYRO_LSB_POR_DPS = 131.0

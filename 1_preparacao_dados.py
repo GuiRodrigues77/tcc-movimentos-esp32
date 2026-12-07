@@ -4,7 +4,7 @@ from sklearn.model_selection import train_test_split
 
 # 1. Carregar o dataset limpo
 print("Carregando o dataset...")
-df = pd.read_csv('data/dataset_movimentos_limpo.csv')
+df = pd.read_csv('data/coleta_final.csv')
 
 # 2. Separar as características (X) e o alvo (y)
 colunas_sensores = [

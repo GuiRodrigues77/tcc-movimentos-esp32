@@ -41,7 +41,7 @@ streamlit run app_tcc.py
 
 A aplicação abre no navegador (normalmente em `http://localhost:8501`). Para abrir no celular, use o endereço de rede que o Streamlit mostra no terminal (o celular precisa estar na mesma rede).
 
-> O arquivo `modelo_classificador_movimentos.pkl` só carrega com a mesma versão do scikit-learn usada para gerá-lo. Se aparecer erro de versão, gere o modelo novamente (veja abaixo).
+> O arquivo `modelo_classificador_movimentos_final.pkl` só carrega com a mesma versão do scikit-learn usada para gerá-lo. Se aparecer erro de versão, gere o modelo novamente (veja abaixo).
 
 ## Scripts de treinamento
 

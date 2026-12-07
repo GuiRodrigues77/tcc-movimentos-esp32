@@ -13,7 +13,7 @@ from sklearn.metrics import (
 )
 
 # 1. Carregar e preparar os dados
-df = pd.read_csv('data/dataset_movimentos_limpo.csv')
+df = pd.read_csv('data/coleta_final.csv')
 
 colunas_sensores = [
     'ACC_X', 'ACC_Y', 'ACC_Z',
